@@ -1,0 +1,14 @@
+experiment,pairs,variant,metric,value
+map,600,raster,bytes,161374
+map,600,column,bytes,134759
+map,600,context,bytes,134393
+map,600,displacement,bytes,135497
+map,600,blend,bytes,121167
+field,10,before,pose_mse,0.898
+field,10,after,pose_mse,0.445
+lookup,12,replication,disagreement_fraction,0.00746452
+lookup,12,lookup,disagreement_fraction,0.00626034
+lookup,12,full,disagreement_fraction,0.00415209
+hybrid,600,archive,bytes,131138
+hybrid,600,archive,pose_mse,0.00572887
+hybrid,600,archive,disagreement_fraction,0.00428576
