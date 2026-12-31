@@ -6,6 +6,36 @@ Can a compact scene description preserve the decisions of two vision models? The
 
 [Measurements](measurements.csv) · [Experimental protocol](#experimental-protocol)
 
+## Read the result in three steps
+
+1. Open the [score calculator](https://rudra0812.github.io/driving-video-compression/) at the measured settings.
+2. Reduce only the archive size. Even a hypothetical zero-byte archive leaves about 0.668 points from label disagreement and motion error.
+3. Restore the measured settings and change the error terms. A real encoder can change all three terms together.
+
+| Measurement | Where it enters the calculation |
+| --- | --- |
+| 131,138 archive bytes | Rate penalty |
+| 0.00428576 label disagreement | Fraction of pixels whose predicted class changes |
+| 0.00572887 motion MSE | Pose penalty after the square-root transform |
+
+### Recalculate from the published measurements
+
+Run this in the repository root with Python 3. It reads the rounded CSV values and needs no video or model weights.
+
+```python
+import csv
+from math import sqrt
+
+with open("measurements.csv", newline="") as source:
+    run = {r["metric"]: float(r["value"]) for r in csv.DictReader(source)
+           if r["experiment"] == "hybrid" and r["variant"] == "archive"
+           and r["pairs"] == "600"}
+score = 100 * run["disagreement_fraction"] + sqrt(10 * run["pose_mse"]) + 25 * run["bytes"] / 37545489
+print(round(score, 4))
+```
+
+[Page](index.html) · [Calculator](demo.js) · [Measurements](measurements.csv). The arithmetic reproduces the reported score to four decimals. A fresh model evaluation would require the original inputs and evaluator.
+
 ## 01 / What the evaluator sees
 
 The encoder extracts scene labels. A compact renderer rebuilds the second frame of each pair. A motion model generates the first using expansion or a learned displacement field. SegNet compares labels on the second frame and PoseNet measures changes in predicted motion across the pair.
